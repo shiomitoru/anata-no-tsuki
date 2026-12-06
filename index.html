@@ -202,6 +202,17 @@
   footer .in { max-width: 38rem; margin: 0 auto; }
   footer .sig { font-family: var(--mincho); font-size: 1.15rem; color: var(--moon); letter-spacing: .3em; margin-top: 1.4rem; }
 
+  .top { position: absolute; left: max(1rem, 4vw); top: .8rem; z-index: 3; display: flex; gap: .5rem; }
+  .top a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .95rem; border-radius: 999px; font-size: .86rem; letter-spacing: .06em;
+           color: var(--moon); text-decoration: none; border: 1px solid rgba(244, 234, 208, .3); background: rgba(5, 8, 22, .4);
+           -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: border-color .3s, background .3s; }
+  .top a:hover, .top a:focus-visible { border-color: var(--gold); background: rgba(227, 198, 142, .14); }
+  .links { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: .6rem; }
+  .links a { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding: .8rem 1rem; min-height: 48px; border-radius: 14px; text-decoration: none;
+             border: 1px solid var(--line); background: rgba(5, 8, 22, .45); color: var(--mist); transition: border-color .3s; }
+  .links a:hover, .links a:focus-visible { border-color: var(--gold); }
+  .links b { font-family: var(--mincho); color: var(--gold); font-size: 1.02rem; }
+  .links span { font-size: .86rem; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (min-width: 760px) {
@@ -224,7 +235,7 @@
     @keyframes ink { to { opacity: 1; filter: blur(0); translate: 0 0; } }
     .moonwrap { animation: rise 2.8s cubic-bezier(.16, .8, .2, 1) .3s both; }
     @keyframes rise { from { opacity: 0; transform: translateY(18%) scale(.92); } to { opacity: 1; transform: none; } }
-    .cap, .cue { animation: fade 1.6s ease 2.6s both; }
+    .cap, .cue, .top { animation: fade 1.6s ease 2.6s both; }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
     .cue::after { animation: drip 2.4s ease-in-out 3s infinite; }
     @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
@@ -265,6 +276,10 @@
     <p class="cap" id="capNow">いまの月の形</p>
   </div>
   <h1 class="title" aria-label="人は月。時は潮。"><span style="--i:0">人</span><span style="--i:1">は</span><span style="--i:2">月</span><span style="--i:3">。</span><br><span style="--i:4">時</span><span style="--i:5">は</span><span style="--i:6">潮</span><span style="--i:7">。</span></h1>
+  <nav class="top" aria-label="汐見 徹のほかの場所">
+    <a href="https://www.threads.com/@shiomi.toru" rel="noopener">Threads</a>
+    <a href="https://note.com/shiomitoru" rel="noopener">note</a>
+  </nav>
   <a class="cue" href="#f"><span>生まれた日の月を調べる</span></a>
   <div class="veil" aria-hidden="true"></div>
 </header>
@@ -365,6 +380,11 @@
   <div class="in">
     <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
     <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。</p>
+    <ul class="links">
+      <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>Threads</b><span>毎朝6時の「今日の潮読み」と、7時の「八つの月の読み」</span></a></li>
+      <li><a href="https://note.com/shiomitoru" rel="noopener"><b>note</b><span>月と潮の読みを、毎日12時10分と21時に</span></a></li>
+      <li><a href="https://marshmallow-qa.com/bealqam81hsice0" rel="noopener"><b>お便りの箱</b><span>迷いを、名前を出さずに送れます</span></a></li>
+    </ul>
     <p class="sig">汐見 徹</p>
   </div>
 </footer>
