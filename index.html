@@ -2,84 +2,279 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>あなたの月を調べる｜汐見 徹</title>
 <meta name="description" content="生年月日を入れると、生まれた日の月の形と、今日の過ごし方、次にあなたの月が還る日が出ます。入れた生年月日は、どこにも送られません。">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#050816">
 <meta property="og:title" content="あなたの月を調べる｜汐見 徹">
 <meta property="og:description" content="人は月。時は潮。生年月日を入れると、生まれた日の月の形と、今日の過ごし方が出ます。">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap">
+<link rel="preload" as="image" href="img/sea.jpg">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #070b24;
-    --bg2: #111a44;
-    --ink: #f3f1ea;
-    --sub: #cdd1e4;
-    --line: #3a4374;
-    --gold: #e8cf9a;
+    --abyss: #050816;
+    --night: #0b1234;
+    --dusk: #18214d;
+    --moon: #f4ead0;
+    --gold: #e3c68e;
+    --mist: #bcc3e0;
+    --faint: #8f98c0;
+    --glow: #86e6d8;
+    --line: rgba(227, 198, 142, .28);
+    --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
     accent-color: var(--gold);
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    min-height: 100dvh;
-    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 70%, #2a2f5c 100%) fixed;
-    color: var(--ink);
+    background: var(--abyss);
+    color: var(--moon);
     font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
     font-size: 17px;
-    line-height: 1.9;
-    --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.95;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.4rem 4rem; }
-  h1 { font-family: var(--mincho); font-size: 2rem; font-weight: 600; line-height: 1.5; margin: 0 0 .4rem; letter-spacing: .06em; }
-  h2 { font-size: 1.05rem; font-weight: 600; color: var(--gold); margin: 2.6rem 0 .6rem; letter-spacing: .08em; }
-  p { margin: .6rem 0; }
-  .lead { color: var(--sub); }
-  form { margin-top: 2rem; padding: 1.4rem 1.2rem; border: 1px solid var(--line); border-radius: 6px; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -10; pointer-events: none;
+    background:
+      radial-gradient(90% 50% at 50% 10%, rgba(40, 54, 120, .55), transparent 70%),
+      linear-gradient(180deg, var(--abyss) 0%, var(--night) 45%, #0d1a45 85%, var(--abyss) 100%);
+  }
+  a { color: var(--gold); text-underline-offset: .25em; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  p { margin: .7rem 0; }
+  h2, .big, .vow, .lead, .word, .next b { word-break: auto-phrase; text-wrap: pretty; }
+
+  /* ---- 夜の海と、いまの月 ---- */
+  .hero { position: relative; height: max(600px, min(94svh, 900px)); overflow: hidden; isolation: isolate; }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; z-index: -4; filter: brightness(.9) saturate(.95); }
+  .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(180deg, transparent, var(--abyss)); }
+  .veil { position: absolute; inset: 0; z-index: 5; background: var(--abyss); pointer-events: none; opacity: 0; }
+  #stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; }
+  .glade { position: absolute; z-index: -2; width: clamp(90px, 26vw, 190px); translate: -50% 0; pointer-events: none;
+           -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); }
+  .glade i { display: block; height: 100%;
+             background: repeating-linear-gradient(180deg, rgba(244, 234, 208, 0) 0 6px, rgba(244, 234, 208, .75) 6px 7.5px, rgba(244, 234, 208, 0) 7.5px 13px);
+             -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .5) 45%, transparent 92%); mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .5) 45%, transparent 92%);
+             mix-blend-mode: screen; }
+  .sky { position: absolute; left: 37%; top: clamp(3.4rem, 10svh, 7rem); translate: -50% 0; width: min(72vw, 460px); text-align: center; }
+  .moonwrap { position: relative; }
+  .moon-cv { display: block; width: 100%; aspect-ratio: 1; }
+  .cap { display: block; width: fit-content; margin: -9% auto 0; padding: .3rem .9rem; border-radius: 12px; background: rgba(5, 8, 22, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); font-size: clamp(.82rem, 1.6vw, .98rem); line-height: 1.7; color: var(--mist); letter-spacing: .06em; text-shadow: 0 1px 8px #000; }
+  .cap small { display: block; font-size: .78em; color: var(--faint); }
+  .title {
+    position: absolute; right: max(1.1rem, 6vw); top: clamp(2.6rem, 8svh, 5.5rem); margin: 0;
+    writing-mode: vertical-rl; font-family: var(--mincho); font-weight: 700;
+    font-size: clamp(2.3rem, 9.6vw, 4rem); line-height: 1.5; letter-spacing: .32em; color: var(--moon);
+    text-shadow: 0 0 24px rgba(5, 8, 22, .9), 0 0 2px rgba(5, 8, 22, .9);
+  }
+  .title span { display: inline-block; }
+  .cue { position: absolute; left: 50%; bottom: 1.4rem; translate: -50% 0; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .6rem;
+         color: var(--moon); text-decoration: none; white-space: nowrap; }
+  .cue span { font-family: var(--mincho); font-weight: 700; font-size: 1.02rem; letter-spacing: .14em; padding: .8rem 1.6rem; min-height: 48px; border-radius: 999px;
+              border: 1px solid rgba(227, 198, 142, .75); background: rgba(5, 8, 22, .45); box-shadow: 0 0 24px rgba(227, 198, 142, .18), inset 0 0 0 1px rgba(255, 255, 255, .05);
+              -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: background .3s, box-shadow .3s; }
+  .cue:hover span, .cue:focus-visible span { background: rgba(227, 198, 142, .16); box-shadow: 0 0 32px rgba(227, 198, 142, .32); }
+  .cue::after { content: ""; width: 1px; height: 2.6rem; background: linear-gradient(var(--gold), transparent); transform-origin: top; }
+
+  /* ---- 本文 ---- */
+  main { max-width: 38rem; margin: 0 auto; padding: 1rem 1.35rem 0; }
+  .intro .lead { font-family: var(--mincho); font-size: 1.22rem; line-height: 2.05; font-weight: 500; margin-top: 0; }
+  .three { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .3rem; }
+  .three li { position: relative; padding-left: 1.6rem; }
+  .three li::before { content: ""; position: absolute; left: .15rem; top: .62em; width: .8rem; height: .8rem; border-radius: 50%;
+                      background: radial-gradient(circle at 70% 50%, var(--moon) 0 48%, transparent 50%), #2a3366; box-shadow: 0 0 10px rgba(244, 234, 208, .35); }
+  .three li:nth-child(2)::before { background: radial-gradient(circle at 50% 50%, var(--moon) 0 50%, transparent 52%), #2a3366; background-size: 50% 100%; background-repeat: no-repeat; background-position: right; }
+  .three li:nth-child(3)::before { background: var(--moon); }
+
+  form { margin: 2.2rem 0 0; padding: 1.5rem 1.25rem 1.2rem; border: 1px solid var(--line); border-radius: 18px;
+         background: linear-gradient(160deg, rgba(30, 40, 92, .65), rgba(10, 16, 46, .7)); box-shadow: 0 20px 60px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(244, 234, 208, .08);
+         -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); scroll-margin-top: 1.5rem; }
   fieldset { border: 0; padding: 0; margin: 0; }
-  legend { padding: 0; margin-bottom: .6rem; }
-  .row { display: flex; gap: .6rem; flex-wrap: wrap; }
-  label { display: flex; flex-direction: column; font-size: .85rem; color: var(--sub); flex: 1 1 5rem; }
+  legend { padding: 0; margin-bottom: .7rem; font-family: var(--mincho); font-weight: 700; font-size: 1.1rem; }
+  .row { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .6rem; }
+  .row label:last-child { grid-column: 1 / -1; }
+  label { display: flex; flex-direction: column; gap: .2rem; font-size: .82rem; color: var(--mist); }
   select {
-    font: inherit; font-size: 1.05rem; color: var(--ink); background: #0b1030;
-    border: 1px solid var(--line); border-radius: 4px; padding: .55rem .5rem; min-height: 48px;
+    font: inherit; font-size: 1.05rem; color: var(--moon); background: rgba(5, 8, 22, .55);
+    border: 1px solid rgba(188, 195, 224, .28); border-radius: 10px; padding: .55rem .6rem; min-height: 50px; transition: border-color .3s, box-shadow .3s;
   }
-  select:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  button {
-    font: inherit; font-size: 1.05rem; letter-spacing: .1em; margin-top: 1.2rem; width: 100%; min-height: 52px;
-    color: #0b1030; background: var(--gold); border: 0; border-radius: 4px; cursor: pointer;
+  select:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(227, 198, 142, .25); }
+  .go {
+    position: relative; overflow: hidden; font: inherit; font-family: var(--mincho); font-weight: 700; font-size: 1.12rem; letter-spacing: .14em;
+    margin-top: 1.3rem; width: 100%; min-height: 56px; border: 0; border-radius: 999px; cursor: pointer; color: #141a3c;
+    background: linear-gradient(180deg, #f7ecd0, #dcbf86); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset, 0 8px 30px rgba(227, 198, 142, .25);
   }
-  .note { font-size: .85rem; color: var(--sub); }
-  .err { color: #ffd0c2; }
+  .go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%); translate: -120% 0; }
+  .go:hover::after, .go:focus-visible::after { animation: sheen 1.1s ease; }
+  @keyframes sheen { to { translate: 120% 0; } }
+  .note { font-size: .84rem; color: var(--mist); line-height: 1.8; }
+  .err { color: #ffcfbf; }
+  .hint { margin: .6rem 0 0; }
+
+  /* ---- 結果 ---- */
   #result[hidden] { display: none; }
-  .moon { display: block; margin: 2.4rem auto 1rem; width: 9rem; height: 9rem; }
-  .name { font-family: var(--mincho); font-weight: 600; font-size: 1.9rem; text-align: center; margin: 0; letter-spacing: .08em; }
-  .word { font-family: var(--mincho); font-weight: 600; font-size: 1.2rem; text-align: center; color: var(--gold); margin: .2rem 0 1.4rem; }
-  .box { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.6rem; }
-  .big { font-size: 1.25rem; font-weight: 600; }
+  .birth { text-align: center; padding-top: 3rem; scroll-margin-top: .5rem; }
+  .birth .moon-cv { width: min(76vw, 340px); margin: 0 auto; }
+  .bdate small { display: block; font-size: .78rem; letter-spacing: .08em; color: var(--faint); }
+  .bdate { margin: .4rem 0 0; font-family: var(--mincho); font-size: 1.05rem; color: var(--mist); letter-spacing: .12em; min-height: 3.2em; font-variant-numeric: tabular-nums; }
+  .name:focus { outline: none; }
+  .name rt, .tname rt { font-size: .3em; letter-spacing: .1em; color: var(--faint); font-weight: 500; }
+  .name { font-family: var(--mincho); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3rem); margin: .2rem 0 0; letter-spacing: .12em; line-height: 1.5; }
+  .word { font-family: var(--mincho); font-weight: 700; font-size: 1.25rem; color: var(--gold); margin: .2rem 0 1.4rem; letter-spacing: .06em; }
+  .how { text-align: left; }
+  .birth .note { text-align: left; }
+  .sec { margin-top: 4rem; }
+  h2 { font-family: var(--mincho); font-weight: 700; font-size: 1.45rem; line-height: 1.6; margin: 0 0 1rem; letter-spacing: .1em; }
+  h2::after { content: ""; display: block; width: 2.6rem; height: 1px; margin-top: .55rem; background: linear-gradient(90deg, var(--gold), transparent); }
+  .big { font-family: var(--mincho); font-size: 1.35rem; font-weight: 700; line-height: 1.7; }
   .big:empty { display: none; }
-  .label { color: var(--gold); font-size: .9rem; font-weight: 600; letter-spacing: .08em; margin: 1.4rem 0 0; }
+  .label { color: var(--gold); font-size: .9rem; font-weight: 600; letter-spacing: .1em; margin: 1.6rem 0 0; }
   .label + .big { margin-top: .1rem; }
-  a { color: var(--gold); text-underline-offset: .2em; }
-  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .three { margin: .4rem 0 0; padding-left: 1.3em; }
-  .btn { display: block; text-align: center; margin: 1rem 0 .4rem; padding: .85rem 1rem; min-height: 52px; border-radius: 4px; background: var(--gold); color: #0b1030; font-weight: 600; text-decoration: none; }
-  .next { list-style: none; padding: 0; margin: .6rem 0 0; }
-  .next li { margin: 0 0 .9rem; }
-  .next a { display: block; position: relative; padding: .8rem 2.4rem .8rem 1rem; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--ink); min-height: 48px; }
-  .next a b { display: block; color: var(--gold); font-weight: 600; }
-  .next a::after { content: "→"; position: absolute; right: 1rem; top: 50%; translate: 0 -50%; color: var(--gold); }
-  .next a span { display: block; font-size: .9rem; color: var(--sub); }
-  footer { margin-top: 3.5rem; border-top: 1px solid var(--line); padding-top: 1.2rem; color: var(--sub); font-size: .9rem; }
+
+  .orbit { margin: 1rem -1.35rem 0; }
+  .orbit canvas { display: block; width: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .orbit figcaption { padding: 0 1.35rem; font-size: .93rem; color: var(--mist); line-height: 1.85; }
+  .orbit figcaption p { margin: .5rem 0 0; }
+
+  .tide { position: relative; margin: 1.6rem 0 0; border-radius: 18px; overflow: hidden; border: 1px solid rgba(134, 230, 216, .18);
+          background: linear-gradient(180deg, #0b1440, #071030); }
+  .tide canvas { display: block; width: 100%; height: 150px; }
+  .tide .tname { position: absolute; left: 1.1rem; top: .8rem; margin: 0; font-size: .82rem; color: var(--mist); letter-spacing: .1em; }
+  .tide .tname b { display: block; font-family: var(--mincho); font-size: 1.7rem; color: var(--moon); letter-spacing: .14em; line-height: 1.4; }
+  .tide + .note { margin-top: .4rem; }
+
+  .btn { display: flex; align-items: center; justify-content: center; text-align: center; margin: 1.3rem 0 .4rem; padding: .85rem 1.2rem; min-height: 54px; border-radius: 999px;
+         border: 1px solid var(--gold); color: var(--moon); font-weight: 600; text-decoration: none; letter-spacing: .06em; background: rgba(227, 198, 142, .08); transition: background .3s; }
+  .btn:hover { background: rgba(227, 198, 142, .18); }
+  button.btn { font: inherit; font-weight: 600; width: 100%; cursor: pointer; }
+  .save { margin-top: 1.6rem; }
+  .change { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; font-size: .88rem; color: var(--mist); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: rgba(188, 195, 224, .45); }
+  .again { margin-top: 2rem; }
+
+  .tlwrap { margin: 1.2rem -1.35rem .2rem; }
+  .tl { list-style: none; margin: 0; padding: .3rem 1.35rem .9rem; display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .tl li { flex: 0 0 3.15rem; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .45rem 0 .55rem;
+           border-radius: 12px; font-size: .8rem; line-height: 1.3; color: var(--faint); position: relative; }
+  .tl li canvas { width: 1.9rem; height: 1.9rem; }
+  .tl li .dt { font-size: .78rem; color: var(--mist); font-variant-numeric: tabular-nums; }
+  .tl li.in { background: linear-gradient(180deg, rgba(227, 198, 142, .24), rgba(227, 198, 142, .07)); color: var(--moon); }
+  .tl li.in .dt { color: var(--moon); }
+  .tl li.mid::after { content: ""; position: absolute; bottom: -.15rem; width: .42rem; height: .42rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .tl li.today { box-shadow: inset 0 0 0 1px rgba(134, 230, 216, .55); }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .1rem 1.35rem 0; font-size: .85rem; color: var(--mist); }
+  .legend span::before { content: ""; display: inline-block; width: .9rem; height: .9rem; margin-right: .35rem; vertical-align: -.12rem; border-radius: 4px; }
+  .legend .k1::before { background: rgba(227, 198, 142, .3); }
+  .legend .k2::before { width: .42rem; height: .42rem; border-radius: 50%; background: var(--gold); vertical-align: .05rem; }
+  .legend .k3::before { box-shadow: inset 0 0 0 1px rgba(134, 230, 216, .7); }
+  .legend .swipe { font-style: normal; color: var(--faint); margin-left: auto; }
+  .legend .swipe::before { content: "↔"; margin-right: .3rem; }
+
+  .letter { position: relative; margin: 1.8rem -1.35rem 0; }
+  .letter .pic { position: relative; aspect-ratio: 1100 / 495; overflow: hidden; }
+  .letter img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .letter .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--abyss) 0%, transparent 22%, transparent 70%, var(--abyss) 100%); }
+  .letter .inner { position: relative; padding: 0 1.35rem; margin-top: .4rem; }
+  .vow { margin: 4.5rem 0 0; text-align: center; font-family: var(--mincho); font-size: 1.2rem; line-height: 2.1; font-weight: 500; }
+  .vow::before { content: ""; display: block; width: 2.4rem; height: 2.4rem; margin: 0 auto 1.4rem; border-radius: 50%;
+                 background: radial-gradient(circle at 35% 50%, transparent 0 46%, var(--moon) 48%); box-shadow: 0 0 22px rgba(244, 234, 208, .3); }
+
+  .next { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .9rem; }
+  .next a { position: relative; display: block; padding: 1.05rem 3.4rem 1.05rem 1.2rem; border-radius: 16px; text-decoration: none; color: var(--moon); min-height: 48px;
+            border: 1px solid var(--line); background: linear-gradient(120deg, rgba(30, 40, 92, .55), rgba(10, 16, 46, .4)); transition: border-color .35s, background .35s; overflow: hidden; }
+  .next a::after { content: ""; position: absolute; right: 1.2rem; top: 50%; width: 1.3rem; height: 1.3rem; translate: 0 -50%; border-radius: 50%;
+                   background: radial-gradient(circle at 30% 50%, transparent 0 50%, var(--gold) 52%); transition: transform .5s; }
+  .next a:hover { border-color: var(--gold); background: linear-gradient(120deg, rgba(50, 60, 120, .6), rgba(20, 26, 60, .5)); }
+  .next a:hover::after { transform: rotate(-35deg) scale(1.1); }
+  .next a b { display: block; font-family: var(--mincho); color: var(--gold); font-weight: 700; font-size: 1.08rem; }
+  .next a span { display: block; font-size: .9rem; color: var(--mist); }
+
+  footer { position: relative; margin-top: 5rem; padding: 9rem 1.35rem 3rem; color: var(--mist); font-size: .9rem; isolation: isolate; overflow: hidden; }
+  footer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: -2; opacity: .55; }
+  footer::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--abyss) 0%, rgba(5, 8, 22, .55) 45%, rgba(5, 8, 22, .85) 100%); }
+  footer .in { max-width: 38rem; margin: 0 auto; }
+  footer .sig { font-family: var(--mincho); font-size: 1.15rem; color: var(--moon); letter-spacing: .3em; margin-top: 1.4rem; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (min-width: 760px) {
+    .sky { left: 42%; width: min(44vw, 520px); }
+    .title { right: 14vw; }
+    .orbit { margin: 1rem 0 0; }
+    .orbit figcaption { padding: 0; }
+    .tlwrap, .letter { margin-left: 0; margin-right: 0; }
+    .letter .pic { border-radius: 20px; }
+    .letter .inner { padding: 0; }
+    .tl { padding-left: 0; padding-right: 0; }
+    .legend { margin-left: 0; }
+  }
+
+  /* ---- 動き ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .veil { animation: lift 2.2s ease .1s both; }
+    @keyframes lift { from { opacity: 1; } to { opacity: 0; } }
+    .title span { opacity: 0; filter: blur(10px); translate: 0 -.3em; animation: ink 1.6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(1.1s + var(--i) * .13s); }
+    @keyframes ink { to { opacity: 1; filter: blur(0); translate: 0 0; } }
+    .moonwrap { animation: rise 2.8s cubic-bezier(.16, .8, .2, 1) .3s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18%) scale(.92); } to { opacity: 1; transform: none; } }
+    .cap, .cue { animation: fade 1.6s ease 2.6s both; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .cue::after { animation: drip 2.4s ease-in-out 3s infinite; }
+    @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+    .glade i { animation: shimmer 3.2s linear infinite; }
+    @keyframes shimmer { to { background-position: 0 26px; } }
+    #result:not(.shown) :is(.name, .word, .how, .birth .note, .save, .change) { opacity: 0; }
+    .shown .name { animation: unveil 1.4s cubic-bezier(.3, .7, .2, 1) both; }
+    .shown .word { animation: unveil 1.4s cubic-bezier(.3, .7, .2, 1) .35s both; }
+    .shown .how, .shown .birth .note, .shown .save, .shown .change { animation: fade 1.2s ease .8s both; }
+    @keyframes unveil { from { clip-path: inset(0 0 0 100%); opacity: .2; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+    .tl li { transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--n) * 28ms); }
+    .tl.wait li { opacity: 0; transform: translateY(14px); }
+    @supports (animation-timeline: view()) {
+      .rv { animation: up linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+      @keyframes up { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+      .hero-bg { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes sink { to { transform: translateY(10%) scale(1.06); } }
+      .sky { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes drift { to { transform: translateY(-28%); } }
+      .letter img { animation: pan linear both; animation-timeline: view(); }
+      @keyframes pan { from { transform: scale(1.05) translateY(-2%); } to { transform: scale(1.02) translateY(1.5%); } }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
+<header class="hero">
+  <img class="hero-bg" src="img/sea.jpg" alt="" width="928" height="1152" fetchpriority="high">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="glade" id="glade" aria-hidden="true"><i></i></div>
+  <div class="sky">
+    <div class="moonwrap">
+      <canvas class="moon-cv" id="moonNow" role="img" aria-label="いまの月の形"></canvas>
+    </div>
+    <p class="cap" id="capNow">いまの月の形</p>
+  </div>
+  <h1 class="title" aria-label="人は月。時は潮。"><span style="--i:0">人</span><span style="--i:1">は</span><span style="--i:2">月</span><span style="--i:3">。</span><br><span style="--i:4">時</span><span style="--i:5">は</span><span style="--i:6">潮</span><span style="--i:7">。</span></h1>
+  <a class="cue" href="#f"><span>生まれた日の月を調べる</span></a>
+  <div class="veil" aria-hidden="true"></div>
+</header>
+
 <main>
-  <h1>人は月。時は潮。</h1>
-  <p class="lead">あなたが生まれた日、空にはどんな月が出ていたでしょうか。<br>人は、生まれた日の月を、内に持って生きています。</p>
-  <p>生年月日を選ぶと、三つのことが分かります。</p>
-  <ul class="three"><li>生まれた日の月の形</li><li>今日の過ごし方</li><li>あなたの月が、次に還る日</li></ul>
+  <section class="intro">
+    <p class="lead">あなたが生まれた日、空にはどんな月が出ていたでしょうか。<br>人は、生まれた日の月を、内に持って生きています。</p>
+    <p>月と潮を読む、汐見 徹です。生年月日を選ぶと、三つのことが分かります。</p>
+    <ul class="three"><li>生まれた日の月の形</li><li>今日の過ごし方</li><li>あなたの月が、次に還る日</li></ul>
+  </section>
 
   <form id="f" novalidate>
     <fieldset>
@@ -90,67 +285,89 @@
         <label>日<select id="d" required></select></label>
         <label>時刻（分かれば）<select id="h"><option value="">分からない</option></select></label>
       </div>
+      <p class="note hint">時刻は、生まれた日が月の形の変わり目に当たるときにだけ使います。分からなければ、そのままで大丈夫です。</p>
     </fieldset>
-    <button type="submit">あなたの月を調べる</button>
+    <button class="go" type="submit">あなたの月を調べる</button>
     <p class="note" id="msg" role="status"></p>
     <p class="note">入れた生年月日は、どこにも送られません。この画面の中だけで計算しています。</p>
   </form>
 
-  <section id="result" hidden aria-live="polite">
-    <svg class="moon" viewBox="-70 -70 140 140" role="img" aria-labelledby="moonttl">
-      <title id="moonttl">生まれた日の月の形</title>
-      <circle r="60" fill="#1a2150" stroke="#3a4374"/>
-      <path id="lit" fill="#f1e6c8"/>
-    </svg>
-    <p class="name" id="name"></p>
-    <p class="word" id="word"></p>
-    <p id="how"></p>
-    <p id="edge" class="note"></p>
+  <p class="sr" id="done" role="status"></p>
+  <section id="result" hidden>
+    <div class="birth" id="birth">
+      <canvas class="moon-cv" id="moonBirth" role="img" aria-label="生まれた日の月の形"></canvas>
+      <p class="bdate" id="bdate"></p>
+      <a class="change" href="#f">生年月日を変える</a>
+      <p class="name" id="name" tabindex="-1"></p>
+      <p class="word" id="word"></p>
+      <p class="how" id="how"></p>
+      <p id="edge" class="note"></p>
+      <button class="btn save" id="save" type="button">この月の絵を保存する</button>
+    </div>
 
-    <div class="box">
+    <div class="sec rv">
       <h2>今日の、あなたの過ごし方</h2>
       <p class="big" id="station"></p>
+      <figure class="orbit" style="margin-bottom:0">
+        <canvas id="orbit" role="img" aria-label="八つの月の並び"></canvas>
+        <figcaption><p>「磨く」「渡す」などの呼び名は、今日の空の月が、あなたの月からどれだけ進んだかで決まります。八つあり、ひと月で一巡りします。図の大きい字が呼び名、小さい字が月の名前です。金の線は、あなたの月から今日の空の月まで進んだ道のり。点線は、そこからまたあなたの月へ還るまでの道のりです。</p><p>図は、太陽を左に置き、北の上から見た並びです。どの月も、太陽の側の半分が光っています。地球から見る向きが変わるので、満ち欠けして見えます。</p></figcaption>
+      </figure>
       <p id="stationText"></p>
       <p id="stationLine"></p>
+      <div class="tide">
+        <canvas id="waves" aria-hidden="true"></canvas>
+        <p class="tname">今日の潮<b id="tideName"></b></p>
+      </div>
+      <p class="note">線の振れ幅で、今日の満ち引きの大きさを描いています。</p>
       <p id="tide"></p>
       <p class="label" id="actLabel" hidden>今日の一つ</p>
       <p class="big" id="act"></p>
       <p id="today"></p>
       <a class="btn" id="toThreads" href="https://www.threads.com/@shiomi.toru" rel="noopener">今日することを、朝7時の回で読む</a>
-      <p class="note">この数日の呼び名は、空の月とあなたの月の並びで決まります。八つあり、ひと月で一巡りします。</p>
     </div>
 
-    <div class="box">
+    <div class="sec rv">
       <h2>あなたの月が還る日</h2>
       <p>空の月が、生まれた日と同じ形に戻る数日を、私は「月が還る」と呼んでいます。ひと月に一度、だれにも来ます。自分に戻る日。あなたのひと月の始まりです。</p>
       <p class="big" id="ret"></p>
-      <p id="core"></p>
-      <p id="steps"></p>
+      <div class="tlwrap">
+        <ol class="tl wait" id="tl" aria-hidden="true"></ol>
+        <p class="legend" aria-hidden="true"><span class="k1">還る数日</span><span class="k2">真ん中の日</span><span class="k3">今日</span><em class="swipe">左右に動かせます</em></p>
+      </div>
+      <div class="letter">
+        <div class="pic"><img src="img/moons.jpg" alt="新月から満月へ、また新月へ。海の上に並ぶ八つの月の絵" width="1100" height="495" loading="lazy"></div>
+        <div class="inner">
+          <p class="big" id="core"></p>
+          <p id="steps"></p>
+        </div>
+      </div>
       <p id="sky"></p>
       <p id="own"></p>
       <p class="note" id="ret2"></p>
     </div>
 
-    <div class="box">
-      <p>あの人の気持ちは、読みません。この先に起きる出来事も、言い当てません。<br>読むのは、あなたの月と、あなたの時です。</p>
-    </div>
+    <p class="vow rv">あの人の気持ちは、読みません。<br>この先に起きる出来事も、<br>言い当てません。<br>読むのは、あなたの月と、<br>あなたの時です。</p>
 
-    <div class="box">
+    <div class="sec rv">
       <h2>ここから先</h2>
       <ul class="next">
         <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>毎朝7時の「八つの月の読み」を読む</b><span id="nextThreads">Threads（@shiomi.toru）に、八つの月それぞれの、今日することを一つ置いています。</span></a></li>
         <li><a href="https://note.com/shiomitoru/n/n70394bf1120c" rel="noopener"><b>八つの月を、くわしく読む</b><span>note に、八つの月の満ち方と、ひと月の巡りを書いています。</span></a></li>
         <li><a href="https://marshmallow-qa.com/bealqam81hsice0" rel="noopener"><b>迷いを、お便りの箱へ</b><span id="nextBox">名前を出さずに送れます。あなたの月を添えてください。</span><span>届いたお便りには、名前を伏せて、昼の「迷いに答える回」でお答えすることがあります。</span></a></li>
       </ul>
+      <a class="btn again" href="#f">別の生年月日で調べる</a>
     </div>
   </section>
-
-  <footer>
-    <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
-    <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。</p>
-    <p>汐見 徹</p>
-  </footer>
 </main>
+
+<footer>
+  <img src="img/dawn.jpg" alt="" width="928" height="700" loading="lazy">
+  <div class="in">
+    <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
+    <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。</p>
+    <p class="sig">汐見 徹</p>
+  </div>
+</footer>
 
 <script>
 (() => {
@@ -225,7 +442,7 @@
   const $ = (id) => document.getElementById(id);
   const now = Date.now() / 86400000 + 2440587.5, today = jstDate(now);
   const fill = (el, from, to, suffix, desc) => {
-    el.add(new Option("", ""));
+    el.add(new Option("選ぶ", ""));
     const step = desc ? -1 : 1;
     for (let v = from; desc ? v >= to : v <= to; v += step) el.add(new Option(v + suffix, v));
   };
@@ -235,6 +452,421 @@
   for (let v = 0; v < 24; v++) $("h").add(new Option(v + "時ごろ", v));
 
   const fmt = (o) => `${o.m}月${o.d}日（${WD[o.w]}）`;
+
+  // ================= ここから下は、絵と動き =================
+  const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  // 回転（行で持つ 3x3）
+  const mul = (A, B) => { const C = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return C; };
+  const RX = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+  const RY = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+  const T3 = (A) => [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]];
+  // 地球から見た月の光の向き（右が東の空。満ちていく月は右が光る）
+  const sunFrom = (e) => [Math.sin(e * rad), 0, -Math.cos(e * rad)];
+
+  // 読み方の添え字（読みにくい名前だけ）
+  const YOMI = { "上弦": "じょうげん", "十三夜": "じゅうさんや", "居待月": "いまちづき", "下弦": "かげん", "有明": "ありあけ",
+                 "大潮": "おおしお", "中潮": "なかしお", "小潮": "こしお", "長潮": "ながしお", "若潮": "わかしお" };
+  const rb = (w) => YOMI[w] ? `<ruby>${w}<rp>（</rp><rt>${YOMI[w]}</rt><rp>）</rp></ruby>` : w;
+
+  // ---- 月の球を描く（WebGL。表面の模様は、計算で一度だけ作る） ----
+  const Moon = (() => {
+    const VS = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+    const HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;\n";
+    const GEN = HEAD + `
+const float D=0.01745329;
+float hash(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),
+            mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=0.5,s=0.0;for(int i=0;i<5;i++){s+=a*noise(p);p*=2.03;a*=0.5;}return s;}
+vec3 sph(float la,float lo){la*=D;lo*=D;return vec3(cos(la)*sin(lo),sin(la),cos(la)*cos(lo));}
+float ray(vec3 p,float la,float lo,float len,float fr){vec3 c=sph(la,lo);float cd=dot(p,c);float d=acos(clamp(cd,-1.0,1.0));
+ if(d<0.004)return 0.0;vec3 e1=normalize(cross(c,vec3(0.0,1.0,0.0)));vec3 e2=cross(c,e1);vec3 t=p-c*cd;float a=atan(dot(t,e2),dot(t,e1));
+ float s=smoothstep(0.58,0.95,noise(vec3(cos(a)*fr,sin(a)*fr,la*0.1)));return s*exp(-d/(len*D))*smoothstep(0.01,0.04,d);}
+float crater(vec3 p,float sc,float dens,inout float rimA){vec3 q=p*sc;vec3 i=floor(q);vec3 f=fract(q);float h=0.0;
+ for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
+  vec3 g=vec3(float(x),float(y),float(z));vec3 c=i+g;if(hash(c+11.7)>dens)continue;
+  vec3 o=vec3(hash(c+1.3),hash(c+2.9),hash(c+5.1));float r=0.14+0.30*hash(c+7.7);float d=length(g+o-f)/r;
+  if(d<1.7){float bowl=d<1.0?(d*d-1.0):0.0;float rim=exp(-(d-1.0)*(d-1.0)/0.035);h+=bowl*0.8+rim*0.42;rimA+=rim*(hash(c+9.1)>0.86?1.0:0.2);}}
+ return h;}
+float blob(vec3 p,float la,float lo,float r){float d=acos(clamp(dot(p,sph(la,lo)),-1.0,1.0))/(r*D);return exp(-d*d);}
+void main(){vec2 uv=v*0.5+0.5;float lo=(uv.x-0.5)*360.0;float la=(uv.y-0.5)*180.0;vec3 p=sph(la,lo);
+ // 海は、近い塊どうしが溶け合うように足し合わせる（嵐の大洋、雨の海、晴れの海、静かの海、豊かの海、危難の海…）
+ float s=0.0;
+ s+=blob(p,20.0,-58.0,14.0)+blob(p,4.0,-52.0,12.0)+blob(p,36.0,-58.0,11.0)+blob(p,-6.0,-44.0,10.0)+blob(p,46.0,-46.0,8.0)+blob(p,10.0,-38.0,8.0);
+ s+=1.15*blob(p,33.0,-16.0,15.5)+0.8*blob(p,24.0,-26.0,9.0);
+ s+=blob(p,28.0,17.0,10.0)+blob(p,9.0,30.0,11.5)+0.9*blob(p,2.0,22.0,7.0)+0.8*blob(p,13.0,4.0,5.5);
+ s+=1.25*blob(p,17.0,59.0,7.5)+0.75*blob(p,-2.0,42.0,7.0)+0.7*blob(p,18.0,25.0,7.0);
+ s+=blob(p,-5.0,52.0,7.5)+0.9*blob(p,-13.0,48.0,6.5)+0.95*blob(p,-15.0,35.0,5.5);
+ s+=blob(p,-21.0,-15.0,10.0)+0.9*blob(p,-10.0,-22.0,6.5)+blob(p,-24.0,-39.0,6.0)+0.9*blob(p,6.0,-30.0,7.0);
+ for(int i=0;i<6;i++){s+=0.62*blob(p,55.0+2.0*sin(float(i)*1.7),-38.0+15.0*float(i),5.0);}
+ vec3 pw=p+0.22*vec3(fbm(p*2.3+1.7)-0.5,fbm(p*2.3+5.1)-0.5,fbm(p*2.3+9.3)-0.5);
+ float wp=(fbm(pw*3.6)-0.5)*0.85+(fbm(pw*11.0+3.0)-0.5)*0.28+(noise(pw*26.0)-0.5)*0.1;
+ float m=smoothstep(0.22,0.7,s+wp),deep=smoothstep(0.75,1.6,s+wp)*(0.6+0.8*fbm(pw*6.0));
+ float ra=0.0;float hc=crater(p,7.0,0.32,ra)+crater(p,19.0,0.45,ra)*0.55+crater(p,48.0,0.55,ra)*0.3;hc*=mix(1.0,0.3,m);
+ float hi=0.71+0.12*(fbm(p*5.0)-0.5)+0.06*(noise(p*38.0)-0.5);float ma=0.43+0.16*(fbm(p*3.0+7.0)-0.5)+0.03*(noise(p*30.0)-0.5)-0.06*deep;
+ float alb=mix(hi,ma,m)+ra*0.05*(1.0-m*0.5);
+ alb+=0.11*(ray(p,-43.3,-11.2,30.0,24.0)+0.8*ray(p,9.6,-20.1,13.0,26.0)+0.6*ray(p,8.1,-38.0,9.0,26.0));
+ alb+=0.2*(1.0-smoothstep(0.012,0.03,acos(clamp(dot(p,sph(-43.3,-11.2)),-1.0,1.0))));
+ alb+=0.22*(1.0-smoothstep(0.006,0.02,acos(clamp(dot(p,sph(23.7,-47.4)),-1.0,1.0))));
+ vec3 col=alb*mix(vec3(1.0,0.975,0.94),vec3(0.9,0.91,0.93),m);
+ float h=hc*0.5-m*0.12+(fbm(p*3.0)-0.5)*0.25;
+ gl_FragColor=vec4(col,clamp(0.5+h*0.4,0.0,1.0));}`;
+    const FRAME = HEAD + `
+uniform sampler2D tex;uniform vec3 L;uniform mat3 rot;uniform float es;uniform float px;uniform float bk;
+void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smoothstep(1.0-px*1.6,1.0,r);
+ if(a<=0.0){gl_FragColor=vec4(0.0);return;}
+ vec3 n=vec3(q,sqrt(max(0.0,1.0-r2)));vec3 b=rot*n;vec3 Lb=rot*L;vec3 Vb=rot*vec3(0.0,0.0,1.0);
+ float la=asin(clamp(b.y,-1.0,1.0));float lo=atan(b.x,b.z);vec2 uv=vec2(lo/6.2831853+0.5,la/3.1415927+0.5);
+ vec4 t=texture2D(tex,uv);float du=1.0/1024.0;float dv=1.0/512.0;
+ float gx=(texture2D(tex,uv+vec2(du,0.0)).a-texture2D(tex,uv-vec2(du,0.0)).a)/(2.0*du*6.2831853*max(cos(la),0.2));
+ float gy=(texture2D(tex,uv+vec2(0.0,dv)).a-texture2D(tex,uv-vec2(0.0,dv)).a)/(2.0*dv*3.1415927);
+ vec3 te=vec3(cos(lo),0.0,-sin(lo));vec3 tn=vec3(-sin(la)*sin(lo),cos(la),-sin(la)*cos(lo));
+ vec3 bn=normalize(b-bk*(gx*te+gy*tn));
+ float cg=dot(b,Lb);float ci=dot(bn,Lb);float ce=max(dot(bn,Vb),0.05);float lam=max(ci,0.0);float ls=lam>0.0?2.0*lam/(lam+ce):0.0;
+ float sun=mix(lam,ls,0.6)*smoothstep(-0.04,0.05,cg);
+ vec3 col=t.rgb*sun*vec3(1.13,1.08,1.0);
+ float tl=dot(t.rgb,vec3(0.333));col+=es*vec3(1.25,1.55,2.45)*mix(0.6,tl*1.1,0.3)*(0.55+0.45*max(dot(b,Vb),0.0))*(1.0-smoothstep(-0.05,0.08,cg));
+ col=pow(max(col,0.0),vec3(0.92));gl_FragColor=vec4(col*a,a);}`;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 1024;
+      const gl = cv.getContext("webgl", { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, alpha: true });
+      if (!gl) return null;
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const prog = (fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link"); return p; };
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return null;
+      const pg = prog(GEN); gl.useProgram(pg); gl.viewport(0, 0, 1024, 512); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const pf = prog(FRAME); gl.useProgram(pf);
+      const U = (n) => gl.getUniformLocation(pf, n);
+      const uL = U("L"), uR = U("rot"), uE = U("es"), uP = U("px"), uK = U("bk");
+      gl.uniform1i(U("tex"), 0);
+      let lost = false;
+      cv.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); lost = true; });
+      return {
+        // 月を size 画素で描き、ctx の (x, y) から w の大きさで写す
+        paint(ctx, x, y, w, size, L, rot, es) {
+          if (lost || gl.isContextLost()) return false;
+          size = Math.max(8, Math.min(1024, Math.round(size)));
+          gl.viewport(0, 0, size, size); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform3fv(uL, L); gl.uniformMatrix3fv(uR, false, T3(rot)); gl.uniform1f(uE, es);
+          gl.uniform1f(uP, 2.06 / size); gl.uniform1f(uK, size < 140 ? 0.016 : 0.03);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          ctx.drawImage(cv, 0, 1024 - size, size, size, x, y, w, w);
+          return true;
+        }
+      };
+    } catch (err) { return null; }
+  })();
+
+  // WebGL が使えないときの、平面の月（形だけ）
+  const flatMoon = (ctx, x, y, w, e, lightLeft) => {
+    ctx.save(); ctx.translate(x + w / 2, y + w / 2); const s = (w / 2) / 60 * 0.97; ctx.scale(s, s);
+    ctx.fillStyle = "#1c2552"; ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#efe4c6";
+    if (lightLeft) { ctx.beginPath(); ctx.arc(0, 0, 60, Math.PI / 2, Math.PI * 1.5); ctx.fill(); }
+    else { const mp = moonPath(e); if (mp.flip) ctx.scale(-1, 1); ctx.fill(new Path2D(mp.d)); }
+    ctx.restore();
+  };
+  const drawMoon = (ctx, x, y, w, e, rot, es, glow) => {
+    const f = (1 - Math.cos(e * rad)) / 2;
+    if (glow) {
+      const g = ctx.createRadialGradient(x + w / 2, y + w / 2, w * 0.46, x + w / 2, y + w / 2, w * 0.71);
+      const ga = 0.3 * Math.pow(f, 0.7);
+      g.addColorStop(0, `rgba(244,234,208,${ga})`); g.addColorStop(0.45, `rgba(244,234,208,${ga * 0.3})`); g.addColorStop(1, "rgba(244,234,208,0)");
+      if (ga > 0.005) { ctx.fillStyle = g; ctx.fillRect(x - w * 0.3, y - w * 0.3, w * 1.6, w * 1.6); }
+    }
+    if (!(Moon && Moon.paint(ctx, x, y, w, w, sunFrom(e), rot, es))) flatMoon(ctx, x, y, w, e, false);
+    // 暗い月でも、球の縁が分かるように
+    if (glow) { ctx.strokeStyle = `rgba(214,224,255,${0.36 * Math.pow(1 - f, 2)})`; ctx.lineWidth = Math.max(1, w / 260); ctx.beginPath(); ctx.arc(x + w / 2, y + w / 2, w / 2 / 1.03, 0, 6.283); ctx.stroke(); }
+  };
+
+  // ---- 動きの時計（見えているものだけを、1秒に30回まで描く） ----
+  const jobs = new Set();
+  let last = 0, ticking = false;
+  const tick = (t) => {
+    if (!jobs.size) { ticking = false; return; }
+    // 動きを減らす設定では、一度だけ描いて止める
+    if (!motion()) { ticking = false; for (const j of jobs) if (j.on) j.fn(t); return; }
+    requestAnimationFrame(tick);
+    if (t - last < 32) return;
+    last = t;
+    for (const j of jobs) if (j.on) j.fn(t);
+  };
+  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
+  const watch = (j, el, opt) => {
+    if (!el || !("IntersectionObserver" in window)) { j.on = true; return null; }
+    const ob = new IntersectionObserver((es) => { j.on = es[0].isIntersecting; if (j.on) kick(); }, opt);
+    ob.observe(el); return ob;
+  };
+  const addJob = (fn, el, opt) => {
+    const j = { fn, on: !el };
+    j.ob = watch(j, el, opt);
+    jobs.add(j); kick();
+    return j;
+  };
+  const dropJob = (j) => { if (!j) return; jobs.delete(j); if (j.ob) j.ob.disconnect(); if (j.off) j.off(); };
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", kick);
+  addEventListener("resize", kick);
+
+  // 大きな月のキャンバス（月は地球にいつも同じ面を向けるので、回さない）
+  const bigMoon = (canvas) => {
+    const st = { e: 0, drag: 0, base: 0, x0: null, es: 0.09 };
+    const size = () => { const w = canvas.clientWidth || 300; const px = Math.round(w * DPR); if (canvas.width !== px) { canvas.width = canvas.height = px; } return px; };
+    st.draw = (t) => {
+      const px = size(), ctx = canvas.getContext("2d"), w = px / 1.45, o = (px - w) / 2;
+      ctx.clearRect(0, 0, px, px);
+      const k = motion() ? t / 1000 : 0;
+      const rot = mul(RY(0), RX(0));
+      drawMoon(ctx, o, o, w, st.e, rot, st.es * (1 + Math.cos(st.e * rad)) / 2 + 0.012, true);
+    };
+    return st;
+  };
+
+  // ---- いまの空の月と、星と、海に映る光 ----
+  const hero = document.querySelector(".hero");
+  const nowMoon = bigMoon($("moonNow"));
+  nowMoon.e = elong(now); nowMoon.es = 0.12;
+  const hh = Math.floor((((now + 9 / 24 + 0.5) % 1) + 1) % 1 * 24);
+  $("capNow").firstChild.textContent = `いまの月の形　${fmt(today)} ${hh}時`;
+  $("moonNow").setAttribute("aria-label", `いまの月の形（${fmt(today)} ${hh}時）`);
+  addJob((t) => nowMoon.draw(t), hero);
+
+  const stars = (() => {
+    const cv = $("stars"); let list = [], W = 0, H = 0, horizon = 0;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const layout = () => {
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
+      // 水平線が、画面の高さの7割ほどに来るように、海の絵をずらす
+      const img = document.querySelector(".hero-bg"), s = Math.max(W / 928, H / 1152), dh = 1152 * s;
+      let off = H - dh;
+      if (dh > H) { off = Math.max(H - dh, Math.min(0, H * 0.7 - 0.655 * dh)); img.style.objectPosition = `50% ${(off / (H - dh) * 100).toFixed(1)}%`; }
+      horizon = off + 0.655 * dh;
+      // 月が水平線にかからない大きさにする
+      const skyEl = document.querySelector(".sky"); skyEl.style.width = "";
+      const room = horizon - skyEl.offsetTop - 28, cw = skyEl.clientWidth;
+      let w = cw;
+      if (cw / 1.45 > room) w = room * 1.45;
+      // 月と、その下の「いまの月の形」が、下のボタンに重ならない大きさにする
+      const cue = document.querySelector(".cue"), capH = $("capNow").offsetHeight;
+      const fit = (cue.offsetTop - 20 - skyEl.offsetTop - capH) / 0.91;
+      if (w > fit) w = fit;
+      if (w < cw) skyEl.style.width = Math.max(140, w) + "px";
+      seed = 7; list = [];
+      const n = Math.round(W * horizon / 2600);
+      for (let i = 0; i < n; i++) list.push({ x: rnd() * W, y: Math.pow(rnd(), 1.4) * (horizon - 30), r: 0.35 + Math.pow(rnd(), 3) * 1.3, p: rnd() * 6.28, s: 0.4 + rnd() * 1.6 });
+      // 海に映る月の光は、月の真下に、明るさに合わせて置く
+      const sky = document.querySelector(".sky").getBoundingClientRect(), hb = hero.getBoundingClientRect();
+      const gl = $("glade"), f = (1 - Math.cos(nowMoon.e * rad)) / 2;
+      gl.style.left = (sky.left - hb.left + sky.width / 2) + "px";
+      gl.style.top = horizon + "px"; gl.style.height = (H - horizon) + "px";
+      gl.style.opacity = (0.08 + 0.85 * f).toFixed(2);
+    };
+    const draw = (t) => {
+      const ctx = cv.getContext("2d"); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+      const k = motion() ? t / 1000 : 0;
+      for (const s of list) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.45 * Math.sin(k * s.s + s.p)) * (1 - s.y / horizon * 0.5)));
+        ctx.fillStyle = s.r > 1 ? "#fff6dd" : "#dfe7ff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+    layout(); addEventListener("resize", () => { layout(); draw(0); });
+    return { draw };
+  })();
+  addJob((t) => stars.draw(t), hero);
+
+  // ---- 八つの月の並び（上から斜めに見た図） ----
+  const Orbit = (canvas, bi, sky, k) => {
+    const al = 36 * rad, sa = Math.sin(al), ca = Math.cos(al);
+    let W, H, cx, cy, R, sprites = [], t0 = null;
+    const pos = (deg, rr = 1) => { const a = deg * rad; return { x: cx - R * rr * Math.cos(a), y: cy + R * rr * Math.sin(a) * sa, z: Math.sin(a) * ca }; };
+    const layout = () => {
+      W = canvas.clientWidth; H = Math.round(W * 0.82); canvas.style.height = H + "px";
+      canvas.width = W * DPR; canvas.height = H * DPR; cx = W / 2; cy = H * 0.47; R = W * 0.25;
+      sprites = [];
+      for (let j = 0; j < 8; j++) {
+        const e = j * 45 * rad;
+        // 月の表は地球を向く。行は東・北・地球の向き
+        const Mb = [-Math.sin(e), 0, -Math.cos(e), 0, 1, 0, Math.cos(e), 0, -Math.sin(e)];
+        const rot = mul(Mb, T3(RX(al)));
+        const s = Math.round(W * 0.1 * DPR), c = document.createElement("canvas"); c.width = c.height = s;
+        const cx2 = c.getContext("2d");
+        if (!(Moon && Moon.paint(cx2, 0, 0, s, s, [-1, 0, 0], rot, 0.05))) flatMoon(cx2, 0, 0, s, 0, true);
+        sprites.push(c);
+      }
+    };
+    const label = (ctx, j, hl) => {
+      const a = j * 45 * rad, P = pos(j * 45), dx = -Math.cos(a), dy = Math.sin(a);
+      const lines = [[STATIONS[(j - bi + 8) % 8], `700 ${Math.round(Math.max(15, W * 0.042))}px ${getComputedStyle(document.body).getPropertyValue("--mincho") || "serif"}`, hl === 2 ? "#ffffff" : hl === 1 ? "#e3c68e" : "rgba(244,234,208,.88)"],
+                     [MOONS[j], `${Math.round(Math.max(13.5, W * 0.031))}px sans-serif`, "rgba(188,195,224,.85)"]];
+      if (j === bi) lines.push(["あなたの月", `600 ${Math.round(Math.max(13.5, W * 0.031))}px sans-serif`, "#e3c68e"]);
+      if (j === sky) lines.push(["今日の空", `600 ${Math.round(Math.max(13.5, W * 0.031))}px sans-serif`, "#86e6d8"]);
+      const lh = Math.max(17.5, W * 0.046), hgt = lh * lines.length, gap = W * 0.075;
+      let lx = P.x + dx * (W * 0.05 + gap), top;
+      if (dy < -0.3) top = P.y - W * 0.05 - gap * 0.4 - hgt;          // 奥の月は、上に
+      else if (dy > 0.3) top = P.y + W * 0.05 + gap * 0.35;           // 手前の月は、下に
+      else { top = P.y - hgt / 2; lx = P.x + dx * (W * 0.05 + gap * 1.25); }
+      ctx.textAlign = Math.abs(dx) > 0.9 ? (dx < 0 ? "right" : "left") : "center";
+      if (Math.abs(dx) > 0.9) lx = P.x + dx * (W * 0.062 + gap * 0.12);
+      ctx.textBaseline = "top";
+      lines.forEach(([txt, font, col], i) => { ctx.font = font; ctx.fillStyle = col; ctx.fillText(txt, lx, top + i * lh); });
+      ctx.textBaseline = "alphabetic";
+    };
+    const draw = (t) => {
+      if (t0 === null) t0 = t;
+      const p = motion() ? Math.min(1, Math.max(0, (t - t0 - 400) / 2200)) : 1, ep = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const ctx = canvas.getContext("2d"); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+      // 太陽の光（左から）
+      ctx.strokeStyle = "rgba(255,226,170,.45)"; ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) { const y = H - W * 0.075 + i * 7; ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.16, y); ctx.lineTo(W * 0.15, y - 2.5); ctx.moveTo(W * 0.16, y); ctx.lineTo(W * 0.15, y + 2.5); ctx.stroke(); }
+      ctx.font = `${Math.round(Math.max(12, W * 0.03))}px sans-serif`; ctx.fillStyle = "rgba(255,226,170,.8)"; ctx.textAlign = "left"; ctx.fillText("太陽の光", W * 0.18, H - W * 0.075 + 11);
+      // 軌道
+      ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(188,195,224,.45)"; ctx.beginPath(); ctx.ellipse(cx, cy, R, R * sa, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      // 月が進む向き
+      ctx.strokeStyle = "rgba(227,198,142,.85)"; ctx.lineWidth = 1.8;
+      for (let n = 0; n < 4; n++) {
+        const a = (22.5 + n * 90) * rad, q = pos(22.5 + n * 90), tx = R * Math.sin(a), ty = R * Math.cos(a) * sa, tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl, h = Math.max(6, W * 0.022);
+        ctx.beginPath(); ctx.moveTo(q.x - ux * h - uy * h * 0.8, q.y - uy * h + ux * h * 0.8); ctx.lineTo(q.x, q.y); ctx.lineTo(q.x - ux * h + uy * h * 0.8, q.y - uy * h - ux * h * 0.8); ctx.stroke();
+      }
+      ctx.lineWidth = 1;
+      // 生まれた月から今日の空まで、満ちる向きに進む弧
+      const a0 = bi * 45, a1 = a0 + k * 45 * ep;
+      if (k > 0) {
+        ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(227,198,142,.85)"; ctx.shadowColor = "#e3c68e"; ctx.shadowBlur = 12;
+        ctx.beginPath(); for (let d = a0; d <= a1; d += 2) { const q = pos(d, 1.0); d === a0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); } ctx.stroke();
+        ctx.shadowBlur = 0; ctx.lineWidth = 1;
+      }
+      // 奥から手前へ
+      const items = [];
+      for (let j = 0; j < 8; j++) items.push({ j, ...pos(j * 45) });
+      items.push({ j: -1, x: cx, y: cy, z: 0.001 });
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.j < 0) {
+          // 地球も、太陽の側（左）の半分が昼
+          const r = W * 0.042;
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.clip();
+          const eg = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+          eg.addColorStop(0, "#7fa9c4"); eg.addColorStop(0.42, "#3f6a8c"); eg.addColorStop(0.52, "#14233f"); eg.addColorStop(1, "#0c1630");
+          ctx.fillStyle = eg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); ctx.restore();
+          ctx.strokeStyle = "rgba(188,195,224,.25)"; ctx.beginPath(); ctx.arc(cx, cy, r + 1, 0, 6.283); ctx.stroke();
+          ctx.font = `${Math.round(Math.max(12, W * 0.028))}px sans-serif`; ctx.fillStyle = "rgba(188,195,224,.8)"; ctx.textAlign = "center"; ctx.fillText("地球", cx, cy + r + W * 0.04);
+          continue;
+        }
+        const s = W * 0.1 * (1 + 0.14 * it.z);
+        if (it.j === sky) {
+          const pulse = motion() ? 0.5 + 0.5 * Math.sin(t / 420) : 1;
+          ctx.fillStyle = `rgba(134,230,216,${0.15 + 0.2 * pulse * ep})`; ctx.beginPath(); ctx.arc(it.x, it.y, s * 0.78, 0, 6.283); ctx.fill();
+        }
+        ctx.drawImage(sprites[it.j], it.x - s / 2, it.y - s / 2, s, s);
+        if (it.j === bi) { ctx.strokeStyle = "#e3c68e"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(it.x, it.y, s * 0.64, 0, 6.283); ctx.stroke(); ctx.lineWidth = 1; }
+      }
+      // 進む光の点
+      if (k > 0 && ep < 1) { const q = pos(a1, 1.0); ctx.fillStyle = "#fff8e6"; ctx.shadowColor = "#e3c68e"; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0; }
+      for (let j = 0; j < 8; j++) label(ctx, j, j === sky && ep === 1 ? 2 : j === bi ? 1 : 0);
+    };
+    layout();
+    const onR = () => { layout(); draw(performance.now()); };
+    addEventListener("resize", onR);
+    return { draw, off() { removeEventListener("resize", onR); } };
+  };
+
+  // ---- 今日の潮の波 ----
+  const Waves = (canvas, amp) => {
+    let W, H;
+    const layout = () => { W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * DPR; canvas.height = H * DPR; };
+    const layers = [
+      { b: 0.5, a: 16, k: 0.018, w: 0.5, ph: 0, fill: "rgba(32,64,118,.55)" },
+      { b: 0.62, a: 13, k: 0.024, w: -0.7, ph: 2, fill: "rgba(28,84,120,.6)" },
+      { b: 0.74, a: 10, k: 0.032, w: 0.9, ph: 4, fill: "rgba(16,40,80,.95)", crest: true }
+    ];
+    const draw = (t) => {
+      const ctx = canvas.getContext("2d"); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+      const k = motion() ? t / 1000 : 0;
+      for (const l of layers) {
+        const y = (x) => H * l.b + amp * l.a * Math.sin(x * l.k + k * l.w + l.ph) + amp * l.a * 0.35 * Math.sin(x * l.k * 2.3 - k * l.w * 1.4 + l.ph);
+        ctx.beginPath(); ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 4) ctx.lineTo(x, y(x));
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = l.fill; ctx.fill();
+        if (l.crest) {
+          ctx.beginPath(); for (let x = 0; x <= W; x += 4) x ? ctx.lineTo(x, y(x)) : ctx.moveTo(x, y(x));
+          ctx.strokeStyle = "rgba(134,230,216,.7)"; ctx.lineWidth = 1.5; ctx.shadowColor = "#86e6d8"; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+        }
+      }
+    };
+    layout(); addEventListener("resize", layout);
+    return { draw, off() { removeEventListener("resize", layout); } };
+  };
+
+  let orbitJob = null, waveJob = null, birthJob = null;
+  const birth = bigMoon($("moonBirth"));
+  birth.es = 0.09;
+
+  // 生まれた日まで、月を巻き戻す
+  let runs = 0, skip = false;
+  $("moonBirth").addEventListener("pointerdown", () => { skip = true; });
+  const rewind = (eTo, y, m, d, done) => {
+    const eFrom = elong(now), delta = 360 + ((eFrom - eTo + 360) % 360), dur = runs++ ? 900 : 2100;
+    skip = false;
+    const ease = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    let t0 = null;
+    const step = (t) => {
+      if (t0 === null) t0 = t;
+      const p = skip ? 1 : Math.min(1, (t - t0) / dur), q = ease(p);
+      birth.e = ((eFrom - delta * q) % 360 + 360) % 360;
+      if (p < 1) $("bdate").innerHTML = `${Math.round(today.y + (y - today.y) * q)}年<small>生まれた日まで、月を戻しています</small>`;
+      else $("bdate").textContent = `${y}年${m}月${d}日の月`;
+      if (p >= 1) { birth.e = eTo; done(); return false; }
+      return true;
+    };
+    return step;
+  };
+
+  // 生まれた日の月を、一枚の絵にして保存する（この画面の中だけで作る）
+  let card = null;
+  $("save").addEventListener("click", async () => {
+    if (!card) return;
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#050816"); bg.addColorStop(0.55, "#0f1a4a"); bg.addColorStop(1, "#050816");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 160; i++) { ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.fillStyle = "#e8edff"; ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H * 0.7, 0.6 + rnd() * 1.6, 0, 6.283); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    drawMoon(ctx, (W - 560) / 2, 170, 560, card.e, mul(RY(0), RX(0)), 0.12 * (1 + Math.cos(card.e * rad)) / 2 + 0.015, true);
+    try { await document.fonts.load('700 40px "Shippori Mincho B1"'); } catch (err) {}
+    const mincho = '"Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif';
+    ctx.textAlign = "center"; ctx.fillStyle = "#bcc3e0"; ctx.font = `500 38px ${mincho}`; ctx.fillText(`${card.y}年${card.m}月${card.d}日の月`, W / 2, 830);
+    ctx.fillStyle = "#f4ead0"; ctx.font = `700 96px ${mincho}`; ctx.fillText(`${MOONS[card.bi]}生まれ`, W / 2, 990);
+    const yomi = YOMI[MOONS[card.bi]];
+    if (yomi) {
+      const nw = ctx.measureText(MOONS[card.bi]).width, tw = ctx.measureText(`${MOONS[card.bi]}生まれ`).width;
+      ctx.font = `500 26px ${mincho}`; ctx.fillStyle = "#8f98c0"; ctx.fillText(yomi, W / 2 - tw / 2 + nw / 2, 897);
+    }
+    ctx.fillStyle = "#e3c68e"; ctx.font = `700 50px ${mincho}`; ctx.fillText(WORDS[card.bi], W / 2, 1080);
+    ctx.fillStyle = "rgba(227,198,142,.7)"; ctx.fillRect(W / 2 - 40, 1150, 80, 1.5);
+    ctx.fillStyle = "#bcc3e0"; ctx.font = `500 34px ${mincho}`; ctx.fillText("人は月。時は潮。　汐見 徹", W / 2, 1222);
+    ctx.fillStyle = "#8f98c0"; ctx.font = `500 26px sans-serif`; ctx.fillText("あなたの月を調べる　shiomitoru.github.io/anata-no-tsuki", W / 2, 1282);
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const name = `tsuki-${MOONS[card.bi]}.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
 
   $("f").addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -250,12 +882,11 @@
     msg.textContent = ""; msg.className = "note";
 
     const e = elong(birthJd), bi = idx(e);
-    const mp = moonPath(e), lit = $("lit");
-    lit.setAttribute("d", mp.d);
-    lit.setAttribute("transform", mp.flip ? "scale(-1,1)" : "");
-    $("name").textContent = MOONS[bi] + "生まれ";
+    card = { e, bi, y, m, d };
+    $("name").innerHTML = rb(MOONS[bi]) + "生まれ";
     $("word").textContent = WORDS[bi];
     $("how").textContent = HOW[bi] + "つまずくのは、" + STUMBLE[bi] + "時です。";
+    $("moonBirth").setAttribute("aria-label", `${y}年${m}月${d}日の月の形。${MOONS[bi]}。`);
 
     const i0 = idx(elong(jdFromJST(y, m, d, 0))), i1 = idx(elong(jdFromJST(y, m, d, 24)));
     $("edge").textContent = (hv === "" && i0 !== i1)
@@ -298,16 +929,16 @@
     $("tide").textContent = `今日の潮は、${tide}。` + (wait
       ? "待つ日（足さずに、観て書く日）です。新しいことは始めずに、観る、書く、までにします。動かすのは、潮が替わってから。"
       : fading
-        ? `${tide === "大潮" ? "潮は大きく" : "潮は育ち"}、月は新月へ向かって細っていく頃。今日は、新しいことを足さない日です。することは、小さく一つだけ。空が「足さない」と言うのは、新月（${md(jstDate(cross(0, now, 1)))}）まで。${bi === 0 ? "" : "あなたのひと月の始まりは、下の「月が還る日」です。"}`
+        ? `${tide === "大潮" ? "潮は大きく" : "潮は育ち"}、月は新月へ向かって細っていく頃。今日は、新しいことを足さない日です。することは、小さく一つだけ。新しいことを足さないのは、新月（${md(jstDate(cross(0, now, 1)))}）まで。${bi === 0 ? "" : "あなたのひと月の始まりは、下の「月が還る日」です。"}`
         : `${dir}の、動く日です。`);
     const key = `${today.y}-${String(today.m).padStart(2, "0")}-${String(today.d).padStart(2, "0")}`, act = DAILY[key] && DAILY[key][bi];
     $("actLabel").hidden = !act;
     $("act").textContent = act || "";
     $("today").textContent = act
-      ? `毎朝7時の「八つの月の読み」に、${MOONS[bi]}生まれの行として置いている一つです。`
-      : `今日の一つは、毎朝7時の「八つの月の読み」に、${MOONS[bi]}生まれの行として置いています。`;
+      ? `毎朝7時の「八つの月の読み」で、${MOONS[bi]}生まれの人に置いている一つです。`
+      : `今日の一つは、毎朝7時の「八つの月の読み」で、${MOONS[bi]}生まれの人に置いています。`;
     $("toThreads").textContent = act ? "朝7時の「八つの月の読み」を読む" : "今日することを、朝7時の回で読む";
-    $("nextThreads").textContent = `Threads（@shiomi.toru）に、八つの月それぞれの、今日することを一つ置いています。${MOONS[bi]}生まれの行を読んでください。`;
+    $("nextThreads").textContent = `Threads（@shiomi.toru）に、八つの月それぞれの、今日することを一つ置いています。${MOONS[bi]}生まれの人の一つを読んでください。`;
     $("nextBox").textContent = `名前を出さずに送れます。「${MOONS[bi]}生まれです」と、あなたの月を添えてください。`;
 
     const inAng = (bi * 45 - 22.5 + 360) % 360, midAng = bi * 45, outAng = (bi * 45 + 22.5) % 360;
@@ -317,7 +948,8 @@
     const mid = cross(midAng, entry, 1), own = cross(e, entry, 1);
     const entry2 = cross(inAng, exit, 1), exit2 = cross(outAng, entry2, 1);
     const span = (a, b) => { const x = jstDate(a), y = jstDate(b); return `${fmt(x)}から${x.m === y.m ? "" : y.m + "月"}${y.d}日（${WD[y.w]}）`; };
-    $("ret").textContent = inside ? `いま、還っています。${when(exit)}まで。` : `次は、${span(entry, exit)}。`;
+    const nb = (t) => t.replace(/(\d+月)?\d+日（.）/g, (w) => w.split("").join("\u2060"));
+    $("ret").textContent = nb(inside ? `いま、還っています。${when(exit)}まで。` : `次は、${span(entry, exit)}。`);
     $("ret2").textContent = `その次は、${span(entry2, exit2)}。`;
     // 真ん中の日は、帯の真ん中（同じ月の人みんなに同じ日）。段取りは、この日で数える
     const midPast = mid < now && jstDate(mid).d !== today.d;
@@ -325,9 +957,9 @@
       const md0 = jstDate(mid), isMid = md0.y === today.y && md0.m === today.m && md0.d === today.d;
       $("stationLine").textContent += isMid ? "今日が、真ん中の日です。" : !midPast ? "いまは、入り。空けて、場所をつくる数日です。" : "";
     }
-    $("core").textContent = midPast
+    $("core").textContent = nb(midPast
       ? `真ん中の日は、${fmt(jstDate(mid))}でした。`
-      : `真ん中の日は、${fmt(jstDate(mid))}。始めたいことを一つ、紙に書く日です。` + (bi === 0 ? "新月の瞬間を過ぎてから書きます。時刻は、その朝の投稿でお知らせします。" : "");
+      : `真ん中の日は、${fmt(jstDate(mid))}。始めたいことを一つ、紙に書く日です。` + (bi === 0 ? "新月の瞬間を過ぎてから書きます。時刻は、その朝の投稿でお知らせします。" : ""));
     // 上弦生まれと下弦生まれは、還る日が待つ日に当たる。動かすのは、待つ日が明けた日から
     let move = "";
     if (bi === 2 || bi === 6) {
@@ -339,13 +971,69 @@
     $("steps").textContent = (midPast ? "" : "その前の数日は、予定を入れすぎずに、空けておく。") + (move
       ? `書いたことをやってみるのは、待つ日（足さずに、観て書く日）が明ける、${move}から。`
       : midPast ? "いまは、書いたことを一つ、やってみる数日です。" : "そのあとに、書いたことを一つ、やってみる。");
-    $("sky").textContent = `その頃、${SKY[bi]}、あなたの月があります。${TIDE[bi]}`;
+    $("sky").textContent = (bi === 5 ? "その頃、日が暮れてしばらくして東から昇る月が、あなたの月です。" : `その頃、${SKY[bi]}、あなたの月があります。`) + TIDE[bi];
     $("own").textContent = hv !== "" && own !== null && own < exit
       ? `空の月が、あなたの生まれた時とちょうど同じ形に重なるのは、${when(own)}${own < now ? "でした" : ""}。空を見上げる目印です。書く日は、真ん中の日です。`
       : "";
 
+    // ---- ここから、絵と動き ----
+    $("tideName").innerHTML = rb(tide);
     $("result").hidden = false;
-    $("name").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    $("result").classList.remove("shown");
+
+    // 還る日の暦（今日から36日）
+    const tl = $("tl"); tl.textContent = ""; tl.classList.add("wait");
+    const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+    const mids = [jstDate(mid), jstDate(cross(midAng, entry2, 1))];
+    let firstIn = -1;
+    const k3 = document.querySelector(".legend .k3");
+    for (let n = 0; n < 36; n++) {
+      const o = jstDate(jdFromJST(today.y, today.m, today.d, 12) + n), d0 = jdFromJST(o.y, o.m, o.d, 0), d1 = d0 + 1;
+      const isIn = (d1 > entry && d0 < exit) || (d1 > entry2 && d0 < exit2);
+      const li = document.createElement("li"); li.style.setProperty("--n", n);
+      if (isIn) { li.classList.add("in"); if (firstIn < 0) firstIn = n; }
+      if (mids.some((x) => same(x, o))) li.classList.add("mid");
+      if (n === 0) li.classList.add("today");
+      const c = document.createElement("canvas"), s = Math.round(30 * DPR); c.width = c.height = s;
+      const en = elong(jdFromJST(o.y, o.m, o.d, 12));
+      if (!(Moon && Moon.paint(c.getContext("2d"), 0, 0, s, s, sunFrom(en), [1, 0, 0, 0, 1, 0, 0, 0, 1], 0.09 * (1 + Math.cos(en * rad)) / 2 + 0.03))) flatMoon(c.getContext("2d"), 0, 0, s, en, false);
+      const wd = document.createElement("span"); wd.textContent = WD[o.w];
+      const dt = document.createElement("span"); dt.className = "dt"; dt.textContent = `${o.m}/${o.d}`;
+      li.append(wd, c, dt); tl.append(li);
+    }
+    // 今日が見えない位置まで送るときは、凡例の「今日」に、左にあることを添える
+    k3.textContent = firstIn > 6 ? `今日（${today.m}/${today.d}。左へ戻ると見えます）` : "今日";
+    new IntersectionObserver((es, ob) => {
+      if (!es[0].isIntersecting) return; ob.disconnect();
+      tl.classList.remove("wait");
+      if (firstIn > 2) { const li = tl.children[Math.max(0, firstIn - 2)]; tl.scrollTo({ left: li.offsetLeft - tl.offsetLeft - 8, behavior: motion() ? "smooth" : "auto" }); }
+    }, { threshold: 0.4 }).observe(tl);
+
+    // 八つの月の並びと、潮
+    dropJob(orbitJob); dropJob(waveJob); dropJob(birthJob);
+    const orbit = Orbit($("orbit"), bi, sky, k);
+    orbitJob = addJob((t) => orbit.draw(t), $("orbit"), { threshold: 0.35 }); orbitJob.off = orbit.off;
+    const amp = { "大潮": 1, "中潮": 0.72, "若潮": 0.55, "小潮": 0.4, "長潮": 0.3 }[tide];
+    const waves = Waves($("waves"), amp);
+    waveJob = addJob((t) => waves.draw(t), $("waves")); waveJob.off = waves.off;
+
+    // 生まれた日の月：巻き戻してから、名前を出す
+    const finish = () => {
+      $("result").classList.add("shown");
+      if (bi === 0) $("bdate").innerHTML = `${y}年${m}月${d}日の月<small>空では、太陽の光に隠れて、ほとんど見えない月です</small>`;
+      $("done").textContent = `${y}年${m}月${d}日は、${MOONS[bi]}。${WORDS[bi]}`;
+      $("name").focus({ preventScroll: true });
+    };
+    if (motion()) {
+      const step = rewind(e, y, m, d, finish);
+      let rewinding = true;
+      birthJob = addJob((t) => { if (rewinding) rewinding = step(t); birth.draw(t); }, $("moonBirth"));
+    } else {
+      birth.e = e; $("bdate").textContent = `${y}年${m}月${d}日の月`; finish();
+      birthJob = addJob((t) => birth.draw(t), $("moonBirth"));
+    }
+    kick();
+    $("birth").scrollIntoView({ behavior: motion() ? "smooth" : "auto", block: "start" });
   });
 })();
 </script>
