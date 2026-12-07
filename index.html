@@ -140,7 +140,7 @@
   .label + .big { margin-top: .1rem; }
 
   .orbit { margin: 1rem -1.35rem 0; }
-  .orbit canvas { display: block; width: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .orbit canvas { display: block; width: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); }
   .orbit figcaption { padding: 0 1.35rem; font-size: .93rem; color: var(--mist); line-height: 1.85; }
   .orbit figcaption p { margin: .5rem 0 0; }
 
@@ -379,7 +379,7 @@
   <img src="img/dawn.jpg" alt="" width="928" height="700" loading="lazy">
   <div class="in">
     <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
-    <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。</p>
+    <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。月の表面の模様には、NASA（NASA's Scientific Visualization Studio）が公開している月の地図を使っています。</p>
     <p>このページが開かれた回数を、外部のサービス（Abacus）で数えています。クッキーは使わず、入れた生年月日も送りません。通信に必要な情報（IPアドレスなど）は、そのサービスに届きます。</p>
     <ul class="links">
       <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>Threads</b><span>毎朝6時の「今日の潮読み」と、7時の「八つの月の読み」</span></a></li>
@@ -492,7 +492,7 @@
                  "大潮": "おおしお", "中潮": "なかしお", "小潮": "こしお", "長潮": "ながしお", "若潮": "わかしお" };
   const rb = (w) => YOMI[w] ? `<ruby>${w}<rp>（</rp><rt>${YOMI[w]}</rt><rp>）</rp></ruby>` : w;
 
-  // ---- 月の球を描く（WebGL。表面の模様は、計算で一度だけ作る） ----
+  // ---- 月の球を描く（WebGL。表面は NASA の月の地図。届くまでと、届かないときは、計算で作った模様） ----
   const Moon = (() => {
     const VS = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
     const HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;\n";
@@ -537,12 +537,12 @@ void main(){vec2 uv=v*0.5+0.5;float lo=(uv.x-0.5)*360.0;float la=(uv.y-0.5)*180.
  float h=hc*0.5-m*0.12+(fbm(p*3.0)-0.5)*0.25;
  gl_FragColor=vec4(col,clamp(0.5+h*0.4,0.0,1.0));}`;
     const FRAME = HEAD + `
-uniform sampler2D tex;uniform vec3 L;uniform mat3 rot;uniform float es;uniform float px;uniform float bk;
+uniform sampler2D tex;uniform vec2 ts;uniform vec3 L;uniform mat3 rot;uniform float es;uniform float px;uniform float bk;
 void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smoothstep(1.0-px*1.6,1.0,r);
  if(a<=0.0){gl_FragColor=vec4(0.0);return;}
  vec3 n=vec3(q,sqrt(max(0.0,1.0-r2)));vec3 b=rot*n;vec3 Lb=rot*L;vec3 Vb=rot*vec3(0.0,0.0,1.0);
  float la=asin(clamp(b.y,-1.0,1.0));float lo=atan(b.x,b.z);vec2 uv=vec2(lo/6.2831853+0.5,la/3.1415927+0.5);
- vec4 t=texture2D(tex,uv);float du=1.0/1024.0;float dv=1.0/512.0;
+ vec4 t=texture2D(tex,uv);float du=ts.x;float dv=ts.y;
  float gx=(texture2D(tex,uv+vec2(du,0.0)).a-texture2D(tex,uv-vec2(du,0.0)).a)/(2.0*du*6.2831853*max(cos(la),0.2));
  float gy=(texture2D(tex,uv+vec2(0.0,dv)).a-texture2D(tex,uv-vec2(0.0,dv)).a)/(2.0*dv*3.1415927);
  vec3 te=vec3(cos(lo),0.0,-sin(lo));vec3 tn=vec3(-sin(la)*sin(lo),cos(la),-sin(la)*cos(lo));
@@ -573,11 +573,31 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const pf = prog(FRAME); gl.useProgram(pf);
       const U = (n) => gl.getUniformLocation(pf, n);
-      const uL = U("L"), uR = U("rot"), uE = U("es"), uP = U("px"), uK = U("bk");
-      gl.uniform1i(U("tex"), 0);
+      const uL = U("L"), uR = U("rot"), uE = U("es"), uP = U("px"), uK = U("bk"), uT = U("ts");
+      gl.uniform1i(U("tex"), 0); gl.uniform2f(uT, 1 / 1024, 1 / 512);
       let lost = false;
       cv.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); lost = true; });
+      // 月の地図（色と高さ）を読み、色を RGB、高さを A に入れて差し替える
+      const pixels = async (src, w, h) => {
+        const im = new Image(); im.src = src; await im.decode();
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h);
+        return x.getImageData(0, 0, w, h).data;
+      };
+      const ready = (async () => {
+        const W = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = W / 2;
+        const [col, hgt] = await Promise.all([pixels("img/moon-map.jpg", W, H), pixels("img/moon-height.jpg", W, H)]);
+        for (let i = 0; i < col.length; i += 4) col[i + 3] = hgt[i];
+        if (lost || gl.isContextLost()) return false;
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(col.buffer));
+        gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.uniform2f(uT, 1 / 1024, 1 / 512);
+        return true;
+      })().catch(() => false);
       return {
+        ready,
         // 月を size 画素で描き、ctx の (x, y) から w の大きさで写す
         paint(ctx, x, y, w, size, L, rot, es) {
           if (lost || gl.isContextLost()) return false;
@@ -642,6 +662,8 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
   const dropJob = (j) => { if (!j) return; jobs.delete(j); if (j.ob) j.ob.disconnect(); if (j.off) j.off(); };
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", kick);
   addEventListener("resize", kick);
+  // 月の地図が届いたら、描いてある月を描き直す
+  if (Moon) Moon.ready.then((ok) => { if (ok) dispatchEvent(new Event("resize")); });
 
   // 大きな月のキャンバス（月は地球にいつも同じ面を向けるので、回さない）
   const bigMoon = (canvas) => {
@@ -717,7 +739,7 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
     const pos = (deg, rr = 1) => { const a = deg * rad; return { x: cx - R * rr * Math.cos(a), y: cy + R * rr * Math.sin(a) * sa, z: Math.sin(a) * ca }; };
     const layout = () => {
       W = canvas.clientWidth; H = Math.round(W * 0.82); canvas.style.height = H + "px";
-      canvas.width = W * DPR; canvas.height = H * DPR; cx = W / 2; cy = H * 0.47; R = W * 0.25;
+      canvas.width = W * DPR; canvas.height = H * DPR; cx = W / 2; cy = H * 0.47; R = W * 0.235;
       sprites = [];
       for (let j = 0; j < 8; j++) {
         const e = j * 45 * rad;
@@ -1018,7 +1040,8 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
       if (n === 0) li.classList.add("today");
       const c = document.createElement("canvas"), s = Math.round(30 * DPR); c.width = c.height = s;
       const en = elong(jdFromJST(o.y, o.m, o.d, 12));
-      if (!(Moon && Moon.paint(c.getContext("2d"), 0, 0, s, s, sunFrom(en), [1, 0, 0, 0, 1, 0, 0, 0, 1], 0.09 * (1 + Math.cos(en * rad)) / 2 + 0.03))) flatMoon(c.getContext("2d"), 0, 0, s, en, false);
+      const face = () => { const x2 = c.getContext("2d"); x2.clearRect(0, 0, s, s); if (!(Moon && Moon.paint(x2, 0, 0, s, s, sunFrom(en), [1, 0, 0, 0, 1, 0, 0, 0, 1], 0.09 * (1 + Math.cos(en * rad)) / 2 + 0.03))) flatMoon(x2, 0, 0, s, en, false); };
+      face(); if (Moon) Moon.ready.then((ok) => { if (ok) face(); });
       const wd = document.createElement("span"); wd.textContent = WD[o.w];
       const dt = document.createElement("span"); dt.className = "dt"; dt.textContent = `${o.m}/${o.d}`;
       li.append(wd, c, dt); tl.append(li);
