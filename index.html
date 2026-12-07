@@ -380,6 +380,7 @@
   <div class="in">
     <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
     <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。</p>
+    <p>このページが開かれた回数を、外部のサービス（Abacus）で数えています。クッキーは使わず、入れた生年月日も送りません。通信に必要な情報（IPアドレスなど）は、そのサービスに届きます。</p>
     <ul class="links">
       <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>Threads</b><span>毎朝6時の「今日の潮読み」と、7時の「八つの月の読み」</span></a></li>
       <li><a href="https://note.com/shiomitoru" rel="noopener"><b>note</b><span>月と潮の読みを、毎日12時10分と21時に</span></a></li>
@@ -1055,6 +1056,16 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
     kick();
     $("birth").scrollIntoView({ behavior: motion() ? "smooth" : "auto", block: "start" });
   });
+})();
+</script>
+<script>
+// 開かれた数だけを、日ごとに数える。送るのは日付の入った名前だけで、入れた生年月日は送らない。
+// 公開のページでだけ動く。自分たちの確かめは、アドレスの最後に #nc を付けて開く（数えない）。
+(() => {
+  if (location.hostname !== "shiomitoru.github.io" || location.hash === "#nc" || navigator.globalPrivacyControl) return;
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+  fetch("https://abacus.jasoncameron.dev/hit/shiomitoru.github.io/visit-" + day,
+    { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(() => {});
 })();
 </script>
 </body>
