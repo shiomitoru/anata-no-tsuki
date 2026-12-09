@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#050816">
 <meta property="og:title" content="生まれた日の月の形を調べる｜生年月日で分かる、あなたの月｜汐見 徹">
-<meta property="og:description" content="生年月日を選ぶと、生まれた日の月の形と、今日の過ごし方が出ます。無料で、登録はいりません。人は月。時は潮。">
+<meta property="og:description" content="生年月日を選ぶと、生まれた日の月の形と、今日の過ごし方が出ます。無料で、登録はいりません。">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -276,7 +276,7 @@
     </div>
     <p class="cap" id="capNow">いまの月の形</p>
   </div>
-  <h1 class="title" aria-label="人は月。時は潮。"><span style="--i:0">人</span><span style="--i:1">は</span><span style="--i:2">月</span><span style="--i:3">。</span><br><span style="--i:4">時</span><span style="--i:5">は</span><span style="--i:6">潮</span><span style="--i:7">。</span></h1>
+  <h1 class="title" aria-label="生まれた日の、月。"><span style="--i:0">生</span><span style="--i:1">ま</span><span style="--i:2">れ</span><span style="--i:3">た</span><span style="--i:4">日</span><span style="--i:5">の</span><span style="--i:6">、</span><span style="--i:7">月</span><span style="--i:8">。</span></h1>
   <nav class="top" aria-label="汐見 徹のほかの場所">
     <a href="https://www.threads.com/@shiomi.toru" rel="noopener">Threads</a>
     <a href="https://note.com/shiomitoru" rel="noopener">note</a>
@@ -288,7 +288,7 @@
 <main>
   <section class="intro">
     <p class="lead">あなたが生まれた日、空にはどんな月が出ていたでしょうか。<br>人は、生まれた日の月を、内に持って生きています。</p>
-    <p>月と潮を読む、汐見 徹です。生年月日を選ぶと、三つのことが分かります。</p>
+    <p>生まれた日の月を読む、汐見 徹です。生年月日を選ぶと、三つのことが分かります。</p>
     <ul class="three"><li>生まれた日の月の形</li><li>今日の過ごし方</li><li>あなたの月が、次に還る日</li></ul>
   </section>
 
@@ -330,7 +330,7 @@
       <p>あなたが生まれるずっと前から、月に引かれてきた石です。買わなくて大丈夫。持っていなくても、あなたの月の石です。</p>
     </div>
 
-    <div class="sec rv">
+    <div class="sec rv" hidden>
       <h2>あなたが生まれた日の潮</h2>
       <p class="big" id="seaName"></p>
       <p id="seaText"></p>
@@ -355,11 +355,10 @@
       </figure>
       <p id="stationText"></p>
       <p id="stationLine"></p>
-      <div class="tide">
+      <div class="tide" hidden>
         <canvas id="waves" aria-hidden="true"></canvas>
         <p class="tname">今日の潮<b id="tideName"></b></p>
       </div>
-      <p class="note">線の振れ幅で、今日の満ち引きの大きさを描いています。</p>
       <p id="tide"></p>
       <p class="label" id="actLabel" hidden>今日の一つ</p>
       <p class="big" id="act"></p>
@@ -404,12 +403,12 @@
 <footer>
   <img src="img/dawn.jpg" alt="" width="928" height="700" loading="lazy">
   <div class="in">
-    <p>毎朝6時に「今日の潮読み」、7時に「八つの月の読み」を、Threads（@shiomi.toru）に置いています。</p>
+    <p>生まれた日の月と、守りの話を、Threads（@shiomi.toru）と note に置いています。</p>
     <p>月の形は、月と太陽の位置から計算しています。境目の日に生まれた方は、となりの月も合わせて読んでください。月の絵も、この計算のとおりに描いています。月の表面の模様には、NASA（NASA's Scientific Visualization Studio）が公開している月の地図を使っています。</p>
     <p>このページが開かれた回数を、外部のサービス（Abacus）で数えています。クッキーは使わず、入れた生年月日も送りません。通信に必要な情報（IPアドレスなど）は、そのサービスに届きます。</p>
     <ul class="links">
-      <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>Threads</b><span>毎朝6時の「今日の潮読み」と、7時の「八つの月の読み」</span></a></li>
-      <li><a href="https://note.com/shiomitoru" rel="noopener"><b>note</b><span>月と潮の読みを、毎日12時10分と21時に</span></a></li>
+      <li><a href="https://www.threads.com/@shiomi.toru" rel="noopener"><b>Threads</b><span>生まれた日の月と、守りの話を短く</span></a></li>
+      <li><a href="https://note.com/shiomitoru" rel="noopener"><b>note</b><span>毎朝7時10分の今日の運勢と、昼と夜の読みもの</span></a></li>
       <li><a href="https://marshmallow-qa.com/bealqam81hsice0" rel="noopener"><b>お便りの箱</b><span>迷いを、名前を出さずに送れます</span></a></li>
     </ul>
     <p class="sig">汐見 徹</p>
@@ -974,7 +973,7 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
     }
     ctx.fillStyle = "#e3c68e"; ctx.font = `700 50px ${mincho}`; ctx.fillText(WORDS[card.bi], W / 2, 1080);
     ctx.fillStyle = "rgba(227,198,142,.7)"; ctx.fillRect(W / 2 - 40, 1150, 80, 1.5);
-    ctx.fillStyle = "#bcc3e0"; ctx.font = `500 34px ${mincho}`; ctx.fillText("人は月。時は潮。　汐見 徹", W / 2, 1222);
+    ctx.fillStyle = "#bcc3e0"; ctx.font = `500 34px ${mincho}`; ctx.fillText("生まれた日の月　汐見 徹", W / 2, 1222);
     ctx.fillStyle = "#8f98c0"; ctx.font = `500 26px sans-serif`; ctx.fillText("あなたの月を調べる　shiomitoru.github.io/anata-no-tsuki", W / 2, 1282);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const name = `tsuki-${MOONS[card.bi]}.png`;
@@ -1061,11 +1060,11 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
     // 潮の向き（名前と同じ区切りから）
     const dir = tide === "大潮" ? "潮がいちばん大きい頃" : tide === "若潮" ? "潮が若返る頃"
       : ((e0 >= 31 && e0 < 67) || (e0 >= 211 && e0 < 247)) ? "潮が小さくなっていく頃" : "潮が大きくなっていく頃";
-    $("tide").textContent = `今日の潮は、${tide}。` + (wait
-      ? "待つ日（足さずに、観て書く日）です。新しいことは始めずに、観る、書く、までにします。動かすのは、潮が替わってから。"
+    $("tide").textContent = (wait
+      ? "今日は、空の月が半分に近い、待つ日（足さずに、観て書く日）です。新しいことは始めずに、観る、書く、までにします。動かすのは、月が半分の頃を過ぎてから。"
       : fading
-        ? `${tide === "大潮" ? "潮は大きく" : "潮は育ち"}、月は新月へ向かって細っていく頃。今日は、新しいことを足さない日です。することは、小さく一つだけ。新しいことを足さないのは、新月（${md(jstDate(cross(0, now, 1)))}）まで。${bi === 0 ? "" : "あなたのひと月の始まりは、下の「月が還る日」です。"}`
-        : `${dir}の、動く日です。`);
+        ? `月は新月へ向かって細っていく頃。今日は、新しいことを足さない日です。することは、小さく一つだけ。新しいことを足さないのは、新月（${md(jstDate(cross(0, now, 1)))}）まで。${bi === 0 ? "" : "あなたのひと月の始まりは、下の「月が還る日」です。"}`
+        : "今日は、動く日です。");
     const key = `${today.y}-${String(today.m).padStart(2, "0")}-${String(today.d).padStart(2, "0")}`, act = DAILY[key] && DAILY[key][bi];
     $("actLabel").hidden = !act;
     $("act").textContent = act || "";
@@ -1106,7 +1105,7 @@ void main(){vec2 q=v*1.03;float r2=dot(q,q);float r=sqrt(r2);float a=1.0-smooths
     $("steps").textContent = (midPast ? "" : "その前の数日は、予定を入れすぎずに、空けておく。") + (move
       ? `書いたことをやってみるのは、待つ日（足さずに、観て書く日）が明ける、${move}から。`
       : midPast ? "いまは、書いたことを一つ、やってみる数日です。" : "そのあとに、書いたことを一つ、やってみる。");
-    $("sky").textContent = (bi === 5 ? "その頃、日が暮れてしばらくして東から昇る月が、あなたの月です。" : `その頃、${SKY[bi]}、あなたの月があります。`) + TIDE[bi];
+    $("sky").textContent = (bi === 5 ? "その頃、日が暮れてしばらくして東から昇る月が、あなたの月です。" : `その頃、${SKY[bi]}、あなたの月があります。`);
     $("own").textContent = hv !== "" && own !== null && own < exit
       ? `空の月が、あなたの生まれた時とちょうど同じ形に重なるのは、${when(own)}${own < now ? "でした" : ""}。空を見上げる目印です。書く日は、真ん中の日です。`
       : "";
